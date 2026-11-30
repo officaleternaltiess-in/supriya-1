@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Yash &amp; Unnati Wedding Invitation | #TheYUstory</title>
+
+  <!-- Google & CDN Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800&family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Poppins:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Tiro+Devanagari+Hindi:ital@0;1&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://fonts.cdnfonts.com/css/aston-script-pro">
+  <link rel="stylesheet" href="https://fonts.cdnfonts.com/css/candlescript-demo-version">
+
+  <!-- AOS Animation Library -->
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="locked-scroll">
+
+  <!-- Interactive Glitter & Fireworks Canvas Overlay -->
+  <canvas id="sparkle-canvas"></canvas>
+
+  <!-- Floating Falling Flowers Petals Canvas Overlay -->
+  <canvas id="petals-canvas"></canvas>
+
+  <!-- Background Wedding Music -->
+  <audio id="invitation-audio" loop preload="auto">
+    <source src="wedding-music.mp3" type="audio/mp3">
+  </audio>
+
+  <!-- Floating Glassmorphism Music Toggle Button -->
+  <button id="audio-control" class="floating-music-btn" aria-label="Toggle Music" title="Play / Pause Music">
+    <div class="music-btn-glass">
+      <svg id="music-note-icon" viewBox="0 0 24 24" class="music-svg">
+        <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+      </svg>
+      <svg id="pause-note-icon" viewBox="0 0 24 24" class="music-svg" style="display:none;">
+        <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+      </svg>
+    </div>
+  </button>
+
+  <!-- 1st: Opening Envelope Screen (Fresco Template Style - Clean, No Text Clutter) -->
+  <div id="envelope-overlay" class="envelope-overlay">
+    <div class="envelope-container">
+      <img src="envelope-poster.jpg" alt="Wedding Invitation Envelope" class="envelope-poster-img" id="envelope-poster">
+      <video id="envelope-video" class="envelope-video" playsinline muted preload="auto" poster="envelope-poster.jpg">
+        <source src="envelope-video.mp4" type="video/mp4">
+      </video>
+      <!-- Centered Transparent Glassmorphic Tap Cue (Single line: Tap to open) -->
+      <div class="envelope-tap-cue" id="envelope-tap-cue">
+        <div class="cue-pill-glass">
+          <span class="cue-text-single">Tap to open</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Website Container -->
+  <main class="layout-container">
+
+    <!-- HERO SLIDE: Coastal Palace Video + Golden Couple Logo (Fresco transition) -->
+    <section class="slide-section hero-section" id="hero-section">
+      <div class="hero-video-wrapper">
+        <video class="hero-video" autoplay muted loop playsinline preload="auto">
+          <source src="hero-video.mp4" type="video/mp4">
+        </video>
+        
+        <!-- Overlaying Logo centered in the white canvas area of the video -->
+        <div class="hero-logo-box" id="hero-logo-box">
+          <img src="logo.webp" alt="Yash and Unnati Wedding Logo" class="hero-logo-img">
+        </div>
+
+        <!-- Downward Brush Stroke Transition to Content -->
+        <div class="brush-bottom-overlay">
+          <img src="brush-border-bottom.png" alt="" class="brush-img">
+        </div>
+      </div>
+    </section>
+
+    <!-- 2ND SLIDE TOP DETAILS: Yash weds Unnati Announcement (No aos fade delay, compact breathing space) -->
+    <section class="slide-section content-card-section">
+      <div class="details-card-inner">
+        <!-- Yash weds Unnati in ONE line with Pink-Red color -->
+        <h2 class="couple-title-script nowrap-title">Yash weds Unnati</h2>
+        
+        <!-- Two hearts, slightly faded -->
+        <p class="poetic-subheading faded-subheading">
+          <em>Two hearts, one love, and a lifetime<br>of togetherness.</em>
+        </p>
+        
+        <!-- Flower Divider Element in PNG/WebP -->
+        <div class="divider-wrapper flower-png-wrap">
+          <img src="flowers-devider.webp" alt="Floral Divider" class="floral-divider-img">
+        </div>
+
+        <!-- 30TH - 31ST JANUARY, 2027 with superscript TH and ST, pink-red color -->
+        <p class="royal-date-tag pink-red-date">
+          <strong>30<sup>TH</sup> - 31<sup>ST</sup> JANUARY, 2027</strong>
+        </p>
+
+        <p class="venue-highlight">
+          <strong><em>Venue - Divine Inn Resort<br>(Nakoda / Balotra, Rajasthan)</em></strong>
+        </p>
+      </div>
+    </section>
+
+    <!-- 2ND SLIDE: Couple at Divine Inn Resort -->
+    <section class="slide-section photo-slide-section">
+      <div class="slide-image-container">
+        <img src="2nd-slide.png" alt="Yash and Unnati at Divine Inn Resort" class="slide-photo-img" draggable="false">
+        <div class="brush-bottom-overlay">
+          <img src="brush-border-bottom.png" alt="" class="brush-img" draggable="false">
+        </div>
+      </div>
+    </section>
+
+    <!-- 3RD SLIDE DETAILS: Divine Blessings & Parents Names (As in User Screenshot) -->
+    <section class="slide-section content-card-section blessings-card-section" data-aos="fade-up">
+      <div class="details-card-inner">
+        
+        <!-- Sacred Ganesha Emblem (includes Shree Ganeshaya Namah) -->
+        <div class="ganesha-emblem-box" data-aos="zoom-in">
+          <img src="ganesha.png" alt="Shree Ganesh" class="ganesha-icon-img" draggable="false">
+        </div>
+
+        <!-- Spiritual Auspicious Mantra: ONLY Adinathay and Shantinathay -->
+        <p class="spiritual-mantra" data-aos="fade-up">
+          || श्री आदिनाथाय नमः || &nbsp;&bull;&nbsp; || श्री शांतिनाथाय नमः ||
+        </p>
+
+        <!-- Blessings text styled as screenshot - strictly single line -->
+        <p class="blessings-header-script" data-aos="fade-up">
+          With the blessings of God,
+        </p>
+
+        <p class="cordial-invite-para" data-aos="fade-up">
+          We cordially invite you to grace the wedding celebration of our beloved children with your presence and blessings.
+        </p>
+
+        <!-- Divider -->
+        <div class="mini-divider-box" data-aos="zoom-in">
+          <img src="img_strip-2.png" alt="Divider" class="mini-strip-img" draggable="false">
+        </div>
+
+        <!-- Groom Info with extra spacing for 'Y' tail -->
+        <div class="person-info-box groom-info-box" data-aos="fade-up">
+          <h3 class="couple-name-calligraphy couple-name-medium couple-name-yash">Yash</h3>
+          <p class="parent-relation-text">
+            S/O Smt. Prakashdevi And Shri Chandanmalji Tated<br>
+            G/S/O Lt. Sukhidevi &amp; Shri Miyachandji Tated<br>
+            <span class="city-badge">Bhinmal (Hubli)</span>
+          </p>
+        </div>
+
+        <p class="with-ampersand" data-aos="zoom-in">&amp;</p>
+
+        <!-- Bride Info -->
+        <div class="person-info-box" data-aos="fade-up">
+          <h3 class="couple-name-calligraphy couple-name-medium">Unnati</h3>
+          <p class="parent-relation-text">
+            D/O Smt. Manisha And Shri Vikram Porwal<br>
+            G/D/O Smt. Hanjabai &amp; Shri Prakashji Porwal (Khoda)<br>
+            <span class="city-badge">Hubli / Takhatgarh</span>
+          </p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- FUNCTION 1: CARNIVAL (Slide first, Details below) -->
+    <section class="slide-section function-section">
+      <div class="slide-image-container">
+        <img src="carnival-slide.png" alt="Carnival - The Desert Bloom" class="slide-photo-img" draggable="false">
+        <div class="brush-bottom-overlay">
+          <img src="brush-border-bottom.png" alt="" class="brush-img" draggable="false">
+        </div>
+      </div>
+
+      <div class="details-card-inner function-details-inner" data-aos="fade-up">
+        <h2 class="function-heading function-heading-pink" data-aos="zoom-in">Carnival</h2>
+        <p class="function-theme" data-aos="fade-up">
+          <strong><i>THE DESERT BLOOM</i></strong>
+        </p>
+
+        <div class="ornament-divider" data-aos="zoom-in">
+          <img src="img_strip-2.png" alt="Divider" class="strip-divider-img" draggable="false">
+        </div>
+
+        <p class="function-date" data-aos="fade-up">
+          <strong>SATURDAY, 30TH JANUARY 2027</strong>
+        </p>
+
+        <!-- Time in single line with pink-red color -->
+        <p class="function-time-single" data-aos="fade-up">
+          TIME: <strong><i>11:00 AM ONWARDS</i></strong>
+        </p>
+      </div>
+    </section>
+
+    <!-- FUNCTION 2: SANGEET (Slide first, Details below) -->
+    <section class="slide-section function-section">
+      <div class="slide-image-container">
+        <img src="4th-slide.png" alt="Sangeet - The YUniverse of Love" class="slide-photo-img" draggable="false">
+        <div class="brush-bottom-overlay">
+          <img src="brush-border-bottom.png" alt="" class="brush-img" draggable="false">
+        </div>
+      </div>
+
+      <div class="details-card-inner function-details-inner" data-aos="fade-up">
+        <h2 class="function-heading function-heading-pink" data-aos="zoom-in">Sangeet</h2>
+        <p class="function-theme" data-aos="fade-up">
+          <strong><i>THE YUniverse OF LOVE</i></strong>
+        </p>
+
+        <div class="ornament-divider" data-aos="zoom-in">
+          <img src="img_strip-2.png" alt="Divider" class="strip-divider-img" draggable="false">
+        </div>
+
+        <p class="function-date" data-aos="fade-up">
+          <strong>SATURDAY, 30TH JANUARY 2027</strong>
+        </p>
+
+        <!-- Time in single line with pink-red color -->
+        <p class="function-time-single" data-aos="fade-up">
+          TIME: <strong><i>7:00 PM ONWARDS</i></strong>
+        </p>
+      </div>
+    </section>
+
+    <!-- FUNCTION 3: MYRAA (Slide first, Details below) -->
+    <section class="slide-section function-section">
+      <div class="slide-image-container">
+        <img src="5th-slide.png" alt="Myraa - Bandhan Bachpan Ka" class="slide-photo-img" draggable="false">
+        <div class="brush-bottom-overlay">
+          <img src="brush-border-bottom.png" alt="" class="brush-img" draggable="false">
+        </div>
+      </div>
+
+      <div class="details-card-inner function-details-inner" data-aos="fade-up">
+        <h2 class="function-heading function-heading-pink" data-aos="zoom-in">Myraa</h2>
+        <p class="function-theme" data-aos="fade-up">
+          <strong><i>BANDHAN BACHPAN KA</i></strong>
+        </p>
+
+        <div class="ornament-divider" data-aos="zoom-in">
+          <img src="img_strip-2.png" alt="Divider" class="strip-divider-img" draggable="false">
+        </div>
+
+        <p class="function-date" data-aos="fade-up">
+          <strong>SUNDAY, 31ST JANUARY 2027</strong>
+        </p>
+
+        <!-- Time in single line with pink-red color -->
+        <p class="function-time-single" data-aos="fade-up">
+          TIME: <strong><i>10:00 AM ONWARDS</i></strong>
+        </p>
+      </div>
+    </section>
+
+    <!-- FUNCTION 4: BAARAT (Slide first, Details below) -->
+    <section class="slide-section function-section">
+      <div class="slide-image-container">
+        <img src="6th-slide.png" alt="Baarat - The Shagun Saga" class="slide-photo-img" draggable="false">
+        <div class="brush-bottom-overlay">
+          <img src="brush-border-bottom.png" alt="" class="brush-img" draggable="false">
+        </div>
+      </div>
+
+      <div class="details-card-inner function-details-inner" data-aos="fade-up">
+        <h2 class="function-heading function-heading-pink" data-aos="zoom-in">Baarat</h2>
+        <p class="function-theme" data-aos="fade-up">
+          <strong><i>THE SHAGUN SAGA</i></strong>
+        </p>
+
+        <div class="ornament-divider" data-aos="zoom-in">
+          <img src="img_strip-2.png" alt="Divider" class="strip-divider-img" draggable="false">
+        </div>
+
+        <p class="function-date" data-aos="fade-up">
+          <strong>SUNDAY, 31ST JANUARY 2027</strong>
+        </p>
+
+        <!-- Time in single line with pink-red color -->
+        <p class="function-time-single" data-aos="fade-up">
+          TIME: <strong><i>4:00 PM ONWARDS</i></strong>
+        </p>
+      </div>
+    </section>
+
+    <!-- FUNCTION 5: VARMALA (Slide first, Details below) -->
+    <section class="slide-section function-section">
+      <div class="slide-image-container">
+        <img src="7th-slide-varmala.png" alt="Varmala Ceremony" class="slide-photo-img" draggable="false">
+        <div class="brush-bottom-overlay">
+          <img src="brush-border-bottom.png" alt="" class="brush-img" draggable="false">
+        </div>
+      </div>
+
+      <div class="details-card-inner function-details-inner" data-aos="fade-up">
+        <h2 class="function-heading function-heading-pink" data-aos="zoom-in">Varmala</h2>
+        <p class="function-theme" data-aos="fade-up">
+          <strong><i>THE SHAGUN SAGA</i></strong>
+        </p>
+
+        <div class="ornament-divider" data-aos="zoom-in">
+          <img src="img_strip-2.png" alt="Divider" class="strip-divider-img" draggable="false">
+        </div>
+
+        <p class="function-date" data-aos="fade-up">
+          <strong>SUNDAY, 31ST JANUARY 2027</strong>
+        </p>
+
+        <!-- Time in single line with pink-red color -->
+        <p class="function-time-single" data-aos="fade-up">
+          TIME: <strong><i>6:00 PM ONWARDS</i></strong>
+        </p>
+      </div>
+    </section>
+
+    <!-- FUNCTION 6: PHERAS (Slide first, Details below) -->
+    <section class="slide-section function-section">
+      <div class="slide-image-container">
+        <img src="8th-slide-phere.png" alt="Pheras Ceremony" class="slide-photo-img" draggable="false">
+        <div class="brush-bottom-overlay">
+          <img src="brush-border-bottom.png" alt="" class="brush-img" draggable="false">
+        </div>
+      </div>
+
+      <div class="details-card-inner function-details-inner" data-aos="fade-up">
+        <h2 class="function-heading function-heading-pink" data-aos="zoom-in">Pheras</h2>
+        <p class="function-theme" data-aos="fade-up">
+          <strong><i>THE SACRED VOWS</i></strong>
+        </p>
+
+        <div class="ornament-divider" data-aos="zoom-in">
+          <img src="img_strip-2.png" alt="Divider" class="strip-divider-img" draggable="false">
+        </div>
+
+        <p class="function-date" data-aos="fade-up">
+          <strong>SUNDAY, 31ST JANUARY 2027</strong>
+        </p>
+
+        <!-- Time in single line with pink-red color -->
+        <p class="function-time-single" data-aos="fade-up">
+          TIME: <strong><i>7:00 PM ONWARDS</i></strong>
+        </p>
+      </div>
+    </section>
+
+    <!-- BEAUTIFUL LUXURY QUOTE CARD ABOVE GALLERY (Refined Glassmorphism, Corners & Emojis Removed) -->
+    <section class="slide-section quote-section text-center" data-aos="fade-up">
+      <div class="luxury-quote-card">
+        <p class="poetic-quote-refined">
+          &ldquo;Everything’s ready, the scene is divine &mdash;<br>
+          From glowing lights to moments designed to shine.<br>
+          The music, the mood, the magic so true,<br>
+          Now all that’s missing is you.&rdquo;
+        </p>
+        <div class="quote-flower-wrap">
+          <img src="flowers-devider.webp" alt="" class="quote-flower-img">
+        </div>
+      </div>
+    </section>
+
+    <!-- GALLERY SECTION (12 Real Couple Photos with Frame-Locked Masking) -->
+    <section class="slide-section gallery-section" id="gallery-section" data-aos="fade-up">
+      <div class="gallery-wrapper">
+        <h2 class="gallery-title" data-aos="zoom-in">G A L L E R Y</h2>
+        <div class="gallery-ornament-line"></div>
+
+        <!-- Main Royal Framed Picture Carousel -->
+        <div class="gallery-frame-stage" data-aos="zoom-in">
+          
+          <!-- Prev / Next Navigation Buttons on Frame -->
+          <button id="gallery-prev-btn" class="gallery-nav-arrow arrow-left" aria-label="Previous Slide">
+            <svg viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+          </button>
+          
+          <button id="gallery-next-btn" class="gallery-nav-arrow arrow-right" aria-label="Next Slide">
+            <svg viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+          </button>
+
+          <!-- 12 Slides Container with Frame Overlay Included -->
+          <div class="gallery-slides-container" id="gallery-slides">
+            <div class="gallery-slide active" data-index="0">
+              <img src="gallery-framed/framed_01.png" alt="Moment 01" class="framed-slide-img">
+            </div>
+            <div class="gallery-slide" data-index="1">
+              <img src="gallery-framed/framed_02.png" alt="Moment 02" class="framed-slide-img">
+            </div>
+            <div class="gallery-slide" data-index="2">
+              <img src="gallery-framed/framed_03.png" alt="Moment 03" class="framed-slide-img">
+            </div>
+            <div class="gallery-slide" data-index="3">
+              <img src="gallery-framed/framed_04.png" alt="Moment 04" class="framed-slide-img">
+            </div>
+            <div class="gallery-slide" data-index="4">
+              <img src="gallery-framed/framed_05.png" alt="Moment 05" class="framed-slide-img">
+            </div>
+            <div class="gallery-slide" data-index="5">
+              <img src="gallery-framed/framed_06.png" alt="Moment 06" class="framed-slide-img">
+            </div>
+            <div class="gallery-slide" data-index="6">
+              <img src="gallery-framed/framed_07.png" alt="Moment 07" class="framed-slide-img">
+            </div>
+            <div class="gallery-slide" data-index="7">
+              <img src="gallery-framed/framed_08.png" alt="Moment 08" class="framed-slide-img">
+            </div>
+            <div class="gallery-slide" data-index="8">
+              <img src="gallery-framed/framed_09.png" alt="Moment 09" class="framed-slide-img">
+            </div>
+            <div class="gallery-slide" data-index="9">
+              <img src="gallery-framed/framed_10.png" alt="Moment 10" class="framed-slide-img">
+            </div>
+            <div class="gallery-slide" data-index="10">
+              <img src="gallery-framed/framed_11.png" alt="Moment 11" class="framed-slide-img">
+            </div>
+            <div class="gallery-slide" data-index="11">
+              <img src="gallery-framed/framed_12.png" alt="Moment 12" class="framed-slide-img">
+            </div>
+          </div>
+        </div>
+
+        <p class="gallery-subtitle-text"><em>Moments we love</em></p>
+
+        <!-- Gallery Pagination Dots -->
+        <div class="gallery-dots-bar" id="gallery-dots">
+          <span class="gallery-dot active" data-index="0"></span>
+          <span class="gallery-dot" data-index="1"></span>
+          <span class="gallery-dot" data-index="2"></span>
+          <span class="gallery-dot" data-index="3"></span>
+          <span class="gallery-dot" data-index="4"></span>
+          <span class="gallery-dot" data-index="5"></span>
+          <span class="gallery-dot" data-index="6"></span>
+          <span class="gallery-dot" data-index="7"></span>
+          <span class="gallery-dot" data-index="8"></span>
+          <span class="gallery-dot" data-index="9"></span>
+          <span class="gallery-dot" data-index="10"></span>
+          <span class="gallery-dot" data-index="11"></span>
+        </div>
+
+        <!-- Miniature Thumbnail Frames Carousel -->
+        <div class="gallery-thumbnails-strip" id="gallery-thumbs">
+          <div class="thumb-frame-item active" data-index="0"><img src="gallery-thumbs/thumb_01.png" alt="Thumb 01"></div>
+          <div class="thumb-frame-item" data-index="1"><img src="gallery-thumbs/thumb_02.png" alt="Thumb 02"></div>
+          <div class="thumb-frame-item" data-index="2"><img src="gallery-thumbs/thumb_03.png" alt="Thumb 03"></div>
+          <div class="thumb-frame-item" data-index="3"><img src="gallery-thumbs/thumb_04.png" alt="Thumb 04"></div>
+          <div class="thumb-frame-item" data-index="4"><img src="gallery-thumbs/thumb_05.png" alt="Thumb 05"></div>
+          <div class="thumb-frame-item" data-index="5"><img src="gallery-thumbs/thumb_06.png" alt="Thumb 06"></div>
+          <div class="thumb-frame-item" data-index="6"><img src="gallery-thumbs/thumb_07.png" alt="Thumb 07"></div>
+          <div class="thumb-frame-item" data-index="7"><img src="gallery-thumbs/thumb_08.png" alt="Thumb 08"></div>
+          <div class="thumb-frame-item" data-index="8"><img src="gallery-thumbs/thumb_09.png" alt="Thumb 09"></div>
+          <div class="thumb-frame-item" data-index="9"><img src="gallery-thumbs/thumb_10.png" alt="Thumb 10"></div>
+          <div class="thumb-frame-item" data-index="10"><img src="gallery-thumbs/thumb_11.png" alt="Thumb 11"></div>
+          <div class="thumb-frame-item" data-index="11"><img src="gallery-thumbs/thumb_12.png" alt="Thumb 12"></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- COUNTDOWN TIMER -->
+    <section class="slide-section countdown-section text-center" data-aos="fade-up">
+      <div class="countdown-card">
+        <h3 class="countdown-title"><em>Our Forever Begins In</em></h3>
+        <div class="countdown-boxes-row" id="countdown">
+          <div class="time-tile">
+            <h2 id="days">00</h2>
+            <span>days</span>
+          </div>
+          <div class="time-tile">
+            <h2 id="hours">00</h2>
+            <span>hours</span>
+          </div>
+          <div class="time-tile">
+            <h2 id="minutes">00</h2>
+            <span>minutes</span>
+          </div>
+          <div class="time-tile">
+            <h2 id="seconds">00</h2>
+            <span>seconds</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VENUE LOCATION & DIRECTIONS -->
+    <section class="slide-section venue-section text-center" data-aos="fade-up">
+      <div class="venue-card">
+        <div class="venue-icon-circle">
+          <svg viewBox="0 0 24 24" class="venue-pin-svg">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+          </svg>
+        </div>
+        <h3 class="venue-resort-title">Divine Inn Resort</h3>
+        <p class="venue-location-text">Nakoda / Balotra, Rajasthan</p>
+        <a href="https://share.google/z9hxy9afaJC9SlkPU" target="_blank" rel="noopener noreferrer" class="directions-btn">
+          <svg viewBox="0 0 24 24" class="map-icon"><path d="M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z"/></svg>
+          <span>Get Directions</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- FOOTER / CELEBRATION & FIREWORKS AREA (Eternaltiess removed) -->
+    <footer class="invite-footer text-center" id="invite-footer" data-aos="fade-up">
+      <!-- Fireworks Canvas at the Bottom ("sabse niche patakhe phate") -->
+      <canvas id="fireworks-canvas"></canvas>
+      
+      <div class="footer-divider-ornament"></div>
+      
+      <!-- #TheYUstory with clean modern legible font, non-cursive, small # -->
+      <p class="footer-tagline-modern">
+        <span class="hash-tag">#</span>TheYUstory
+      </p>
+    </footer>
+
+    <!-- Fullscreen Lightbox Modal for Gallery Images ("touch kare to wo khul jaye and baki ka bg blur ho jaye") -->
+    <div id="gallery-lightbox" class="gallery-lightbox" aria-hidden="true">
+      <div class="lightbox-backdrop" id="lightbox-backdrop"></div>
+      <div class="lightbox-content">
+        <button id="lightbox-close" class="lightbox-close-btn" aria-label="Close Lightbox">&times;</button>
+        <div class="lightbox-image-wrap">
+          <img id="lightbox-img" src="" alt="Enlarged photo" class="lightbox-img">
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- External Scripts: AOS & Cursor Effects -->
+  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+  <script src="https://unpkg.com/cursor-effects@latest/dist/browser.js"></script>
+
+  <!-- Main Interactive JavaScript -->
+  <script src="script.js"></script>
+</body>
+</html>

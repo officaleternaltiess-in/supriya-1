@@ -1,0 +1,1248 @@
+/* ==========================================================================
+   Yash & Unnati Wedding Invitation Stylesheet
+   Luxury Royal Theme Crafted by @eternal_tiess
+   ========================================================================== */
+
+:root {
+  --color-primary: #3a0608;
+  --color-pink-red: #d64562;
+  --color-pink-red-dark: #b8334e;
+  --color-grey-brown: #4a3b37;
+  --color-faded-text: #6e4f51;
+  --color-gold: #c5a059;
+  --color-gold-dark: #9a762c;
+  --color-gold-light: #f3e5ab;
+  --color-cream: #faf9f5;
+  --color-white: #ffffff;
+  
+  --font-script: 'Aston Script Pro Bold', 'Candlescript Demo Version', 'Great Vibes', cursive;
+  --font-serif: 'Playfair Display', 'Cinzel', 'Times New Roman', serif;
+  --font-sans: 'Poppins', 'Montserrat', -apple-system, sans-serif;
+  --font-hindi: 'Tiro Devanagari Hindi', 'Times New Roman', serif;
+  --mobile-width: 430px;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  -webkit-overflow-scrolling: touch;
+  background-color: #faf7f2;
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE 10+ */
+  touch-action: pan-y;
+}
+
+html::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+body {
+  width: 100%;
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+  background-color: #faf7f2;
+  color: var(--color-grey-brown);
+  font-family: var(--font-serif);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  touch-action: pan-y;
+}
+
+body.locked-scroll {
+  overflow: hidden !important;
+  touch-action: none !important;
+}
+
+/* Sparkle & Petals Canvases Overlay */
+#sparkle-canvas,
+#petals-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 999999;
+}
+
+#petals-canvas {
+  z-index: 999998;
+}
+
+/* ==========================================================================
+   1. OPENING ENVELOPE MODAL (Full Card View, Zero Black Bars)
+   ========================================================================== */
+.envelope-overlay {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  background: #faf7f2;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 2147483640;
+  cursor: pointer;
+  transition: opacity 0.8s ease;
+  pointer-events: auto;
+}
+
+.envelope-overlay.hide-envelope {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.envelope-container {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: transparent;
+}
+
+.envelope-poster-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  z-index: 2;
+  transition: opacity 0.3s ease;
+}
+
+.envelope-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+/* Centered Middle Transparent Glassmorphic Tap Cue (Single line: Tap to open, No pinkish glow) */
+.envelope-tap-cue {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  z-index: 10;
+  pointer-events: none;
+  animation: pulseCueNeutral 2.4s infinite ease-in-out;
+  width: max-content;
+  max-width: 85%;
+}
+
+.cue-pill-glass {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 20px;
+  border-radius: 30px;
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15), inset 0 0 8px rgba(255, 255, 255, 0.3);
+}
+
+.cue-text-single {
+  font-family: var(--font-serif);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 1.5px;
+  text-transform: capitalize;
+  color: #ffffff;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+  white-space: nowrap;
+}
+
+@keyframes pulseCueNeutral {
+  0%, 100% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.05);
+    opacity: 1;
+  }
+}
+
+/* ==========================================================================
+   FLOATING GLASSMORPHISM MUSIC TOGGLE BUTTON
+   ========================================================================== */
+.floating-music-btn {
+  position: fixed;
+  bottom: 24px;
+  right: 20px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  z-index: 2147483600;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.5s ease, transform 0.25s ease;
+}
+
+.floating-music-btn.visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+.music-btn-glass {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: rgba(255, 240, 244, 0.75);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1.5px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 6px 20px rgba(214, 69, 98, 0.22), inset 0 0 10px rgba(255, 255, 255, 0.8);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+}
+
+.floating-music-btn:hover .music-btn-glass {
+  transform: scale(1.08);
+  background: rgba(255, 230, 236, 0.9);
+  box-shadow: 0 8px 25px rgba(214, 69, 98, 0.35);
+}
+
+.music-svg {
+  width: 20px;
+  height: 20px;
+  fill: var(--color-pink-red);
+}
+
+.audio-disc-wrapper.playing {
+  animation: spinDisc 3s linear infinite;
+}
+
+@keyframes spinDisc {
+  100% { transform: rotate(360deg); }
+}
+
+.disc-center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.disc-center svg {
+  width: 16px;
+  height: 16px;
+  fill: var(--color-gold);
+}
+
+/* ==========================================================================
+   MAIN LAYOUT CONTAINER
+   ========================================================================== */
+.layout-container {
+  max-width: 480px;
+  width: 100%;
+  margin: 0 auto;
+  background-color: var(--color-white);
+  min-height: 100vh;
+  position: relative;
+  box-shadow: 0 0 35px rgba(214, 69, 98, 0.12);
+}
+
+@media (max-width: 600px) {
+  body {
+    background: var(--color-white);
+  }
+  .layout-container {
+    max-width: 100% !important;
+    width: 100% !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+  }
+  .envelope-container {
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+}
+
+.slide-section {
+  position: relative;
+  width: 100%;
+  background-color: var(--color-white);
+}
+
+/* Slide Image Container & Overlays (touch-action: pan-y + non-draggable ensures smooth mobile scrolling) */
+.slide-image-container {
+  position: relative;
+  width: 100%;
+  line-height: 0;
+  background-color: var(--color-white);
+  touch-action: pan-y !important;
+  pointer-events: auto !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  -webkit-touch-callout: none !important;
+}
+
+.slide-photo-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  touch-action: pan-y !important;
+  pointer-events: auto !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  -webkit-user-drag: none !important;
+  -webkit-touch-callout: none !important;
+}
+
+/* Brush Strokes Overlays */
+.brush-bottom-overlay {
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 100%;
+  line-height: 0;
+  pointer-events: none !important;
+  z-index: 5;
+}
+
+.brush-top-overlay {
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 100%;
+  line-height: 0;
+  pointer-events: none !important;
+  z-index: 5;
+}
+
+.brush-img {
+  pointer-events: none !important;
+  -webkit-user-drag: none !important;
+  user-select: none !important;
+}
+
+.brush-stroke-divider {
+  position: relative;
+  width: 100%;
+  line-height: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.brush-stroke-divider.brush-bottom {
+  margin-top: -1px;
+}
+
+.brush-img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* ==========================================================================
+   HERO SLIDE SECTION
+   ========================================================================== */
+.hero-section {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background: #f4ece4;
+}
+
+.hero-video-wrapper {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1080 / 1440;
+  max-height: 72vh;
+  overflow: hidden;
+  line-height: 0;
+}
+
+.hero-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+}
+
+/* Overlaying Logo in the center white canvas space (Fresco 1800ms fade-in) */
+.hero-logo-box {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  width: 60%;
+  max-width: 240px;
+  transform: translateY(-50%);
+  z-index: 4;
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.5s ease-out;
+}
+
+.hero-logo-box.show-hero-logo {
+  opacity: 1;
+}
+
+.hero-logo-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+  filter: drop-shadow(0 4px 10px rgba(60, 20, 10, 0.12));
+  animation: logoFloat 4s ease-in-out infinite alternate;
+}
+
+@keyframes logoFloat {
+  0% { transform: translateY(0px); }
+  100% { transform: translateY(-5px); }
+}
+
+/* ==========================================================================
+   CONTENT DETAILS CARDS (SLIDE 1 & SLIDE 2 TOP)
+   ========================================================================== */
+.content-card-section {
+  background-color: var(--color-white);
+  padding: 24px 18px 20px;
+  text-align: center;
+  position: relative;
+  z-index: 2;
+}
+
+.details-card-inner {
+  max-width: 375px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+/* "Yash weds Unnati" in ONE single line with Pink-Red color */
+.couple-title-script.nowrap-title {
+  font-family: var(--font-script);
+  font-size: clamp(20px, 7vw, 34px);
+  color: var(--color-pink-red);
+  margin-bottom: 8px;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+/* Two hearts slightly faded */
+.poetic-subheading.faded-subheading {
+  font-family: var(--font-serif);
+  font-size: 14px;
+  color: var(--color-faded-text);
+  line-height: 1.5;
+  margin-bottom: 10px;
+  letter-spacing: 0.3px;
+  opacity: 0.9;
+}
+
+/* Floral Divider in PNG */
+.divider-wrapper.flower-png-wrap {
+  margin: 10px auto 12px;
+  width: 100%;
+  max-width: 240px;
+}
+
+.floral-divider-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+
+/* 30TH - 31ST JANUARY, 2027: Pink-Red with small superscript th and st */
+.royal-date-tag.pink-red-date {
+  font-family: var(--font-serif);
+  font-size: 15px;
+  color: var(--color-pink-red);
+  letter-spacing: 1.2px;
+  margin-bottom: 8px;
+}
+
+.royal-date-tag.pink-red-date sup {
+  font-size: 0.62em;
+  font-weight: 700;
+  vertical-align: super;
+  top: -0.45em;
+  position: relative;
+}
+
+.venue-highlight {
+  font-family: var(--font-serif);
+  font-size: 14.5px;
+  color: var(--color-grey-brown);
+  line-height: 1.55;
+}
+
+/* ==========================================================================
+   BLESSINGS & PARENTS CARD (SCREENSHOT FORMAT)
+   ========================================================================== */
+.blessings-card-section {
+  padding: 38px 20px 32px;
+}
+
+.ganesha-emblem-box {
+  width: 120px;
+  margin: 0 auto 12px;
+}
+
+.ganesha-icon-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+
+/* Mantra: Only Adinathay and Shantinathay */
+.spiritual-mantra {
+  font-family: var(--font-hindi);
+  font-size: 13.5px;
+  color: var(--color-grey-brown);
+  letter-spacing: 0.5px;
+  margin-bottom: 18px;
+  line-height: 1.7;
+  text-align: center;
+}
+
+/* "With the blessings of God," strictly in ONE line */
+.blessings-header-script {
+  font-family: var(--font-script);
+  font-size: clamp(16px, 4.2vw, 22px);
+  color: var(--color-pink-red);
+  margin-bottom: 8px;
+  letter-spacing: 0.3px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.cordial-invite-para {
+  font-family: var(--font-serif);
+  font-size: 14px;
+  color: var(--color-grey-brown);
+  line-height: 1.6;
+  margin-bottom: 18px;
+  text-align: center;
+  max-width: 340px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.mini-divider-box {
+  width: 100%;
+  max-width: 190px;
+  margin: 12px auto 18px;
+}
+
+.mini-strip-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+
+.person-info-box {
+  margin: 10px auto;
+  text-align: center;
+}
+
+/* Couple name in script, slightly smaller */
+.couple-name-calligraphy.couple-name-medium {
+  font-family: var(--font-script);
+  font-size: 33px;
+  color: var(--color-pink-red);
+  margin-bottom: 8px;
+  line-height: 1.25;
+}
+
+/* Extra space for Yash so 'Y' tail doesn't touch the text below */
+.couple-name-yash {
+  margin-bottom: 22px !important;
+  padding-bottom: 2px;
+}
+
+.parent-relation-text {
+  font-family: var(--font-serif);
+  font-size: 13.5px;
+  color: var(--color-grey-brown);
+  line-height: 1.6;
+  margin-bottom: 4px;
+}
+
+.city-badge {
+  display: inline-block;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--color-gold-dark);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-top: 4px;
+}
+
+.with-ampersand {
+  font-family: var(--font-serif);
+  font-size: 18px;
+  font-style: italic;
+  color: var(--color-grey-brown);
+  margin: 12px 0;
+  text-align: center;
+}
+
+/* ==========================================================================
+   FUNCTION SECTIONS (Carnival, Sangeet, Myraa, Baarat, Varmala & Pheras)
+   ========================================================================== */
+.function-section {
+  padding-top: 0;
+  padding-bottom: 26px;
+  background-color: var(--color-white);
+  text-align: center;
+}
+
+.function-details-inner {
+  padding: 22px 20px 8px;
+}
+
+/* Pink-red heading */
+.function-heading-pink {
+  font-family: var(--font-script);
+  font-size: 40px;
+  color: var(--color-pink-red);
+  margin-bottom: 6px;
+  line-height: 1.2;
+}
+
+.function-theme {
+  font-family: var(--font-serif);
+  font-size: 13.5px;
+  letter-spacing: 1.5px;
+  color: var(--color-grey-brown);
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+
+.ornament-divider {
+  width: 100%;
+  max-width: 200px;
+  margin: 10px auto 16px;
+}
+
+.strip-divider-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+
+.function-date {
+  font-family: var(--font-serif);
+  font-size: 15px;
+  color: var(--color-grey-brown);
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+}
+
+/* Time in ONE single line with Pink-Red color */
+.function-time-single {
+  font-family: var(--font-serif);
+  font-size: clamp(11.5px, 3.4vw, 14.5px);
+  color: var(--color-pink-red);
+  letter-spacing: 0.5px;
+  margin-bottom: 24px;
+  white-space: nowrap;
+}
+
+.function-time-single strong {
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   LUXURY QUOTE CARD ABOVE GALLERY (Refined Glassmorphism Plaque Frame)
+   ========================================================================== */
+.quote-section {
+  background: linear-gradient(180deg, #ffffff 0%, #fff0f3 50%, #faf7f2 100%);
+  padding: 48px 18px;
+}
+
+.luxury-quote-card {
+  max-width: 370px;
+  margin: 0 auto;
+  position: relative;
+  padding: 38px 24px 30px;
+  border-radius: 24px;
+  background: rgba(255, 238, 242, 0.72);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1.5px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 12px 35px rgba(214, 69, 98, 0.12),
+              inset 0 0 0 2px rgba(214, 69, 98, 0.18),
+              inset 0 0 22px rgba(255, 255, 255, 0.7);
+  transition: transform 0.3s ease;
+}
+
+.poetic-quote-refined {
+  font-family: var(--font-serif);
+  font-size: 15.5px;
+  line-height: 1.85;
+  color: #3e2e2a;
+  letter-spacing: 0.3px;
+  font-style: italic;
+  margin-bottom: 18px;
+}
+
+.quote-flower-wrap {
+  width: 140px;
+  margin: 0 auto;
+}
+
+.quote-flower-img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* ==========================================================================
+   GALLERY SECTION (12 Real Photos Locked Inside Inner Frame)
+   ========================================================================== */
+.gallery-section {
+  padding: 45px 18px 40px;
+  background-color: #faf7f2;
+  background-image: radial-gradient(#eadbc8 1px, transparent 1px);
+  background-size: 20px 20px;
+  text-align: center;
+}
+
+.gallery-wrapper {
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+.gallery-title {
+  font-family: var(--font-serif);
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: 7px;
+  color: #1a2f4c;
+  margin-bottom: 8px;
+  text-transform: uppercase;
+}
+
+.gallery-ornament-line {
+  width: 60px;
+  height: 2px;
+  background: var(--color-gold);
+  margin: 0 auto 28px;
+  position: relative;
+}
+
+.gallery-ornament-line::before,
+.gallery-ornament-line::after {
+  content: '♦';
+  position: absolute;
+  top: -8px;
+  font-size: 10px;
+  color: var(--color-gold);
+}
+.gallery-ornament-line::before { left: -10px; }
+.gallery-ornament-line::after { right: -10px; }
+
+/* Large Stage with Royal Frame */
+.gallery-frame-stage {
+  position: relative;
+  width: 100%;
+  max-width: 350px;
+  margin: 0 auto;
+  aspect-ratio: 1086 / 1448;
+  touch-action: pan-y;
+}
+
+.gallery-slides-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 20px;
+}
+
+.gallery-slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
+  transform: scale(0.98);
+  z-index: 1;
+}
+
+.gallery-slide.active {
+  opacity: 1;
+  pointer-events: auto;
+  transform: scale(1);
+  z-index: 2;
+}
+
+.framed-slide-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+/* Nav arrows on frame edges */
+.gallery-nav-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid #dcd1c2;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  z-index: 25;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.gallery-nav-arrow:hover {
+  background: #ffffff;
+  transform: translateY(-50%) scale(1.1);
+}
+
+.gallery-nav-arrow svg {
+  width: 20px;
+  height: 20px;
+  fill: #2a3a4e;
+}
+
+.gallery-nav-arrow.arrow-left { left: 6px; }
+.gallery-nav-arrow.arrow-right { right: 6px; }
+
+.gallery-subtitle-text {
+  font-family: var(--font-serif);
+  font-size: 15px;
+  color: #8c7352;
+  margin: 18px 0 12px;
+  text-align: center;
+}
+
+/* Dots bar */
+.gallery-dots-bar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 22px;
+  flex-wrap: wrap;
+}
+
+.gallery-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #d4c5b3;
+  cursor: pointer;
+  transition: background 0.3s, transform 0.3s;
+}
+
+.gallery-dot.active {
+  background: var(--color-pink-red);
+  transform: scale(1.4);
+}
+
+/* Miniature Thumbnails Strip */
+.gallery-thumbnails-strip {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 4px 6px 12px;
+  scrollbar-width: thin;
+}
+
+.thumb-frame-item {
+  flex: 0 0 48px;
+  aspect-ratio: 1086 / 1448;
+  border-radius: 6px;
+  overflow: hidden;
+  cursor: pointer;
+  border: 2px solid transparent;
+  opacity: 0.65;
+  transition: opacity 0.3s, border-color 0.3s, transform 0.3s;
+}
+
+.thumb-frame-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.thumb-frame-item:hover {
+  opacity: 0.9;
+  transform: translateY(-2px);
+}
+
+.thumb-frame-item.active {
+  opacity: 1;
+  border-color: var(--color-pink-red);
+  box-shadow: 0 0 10px rgba(214, 69, 98, 0.5);
+  transform: translateY(-2px) scale(1.06);
+}
+
+/* ==========================================================================
+   COUNTDOWN TIMER SECTION (Pinkish Theme)
+   ========================================================================== */
+.countdown-section {
+  padding: 45px 18px;
+  background: linear-gradient(180deg, #faf7f2 0%, #fff0f3 50%, #faf7f2 100%);
+  text-align: center;
+}
+
+.countdown-card {
+  max-width: 380px;
+  margin: 0 auto;
+  text-align: center;
+  background: rgba(255, 236, 241, 0.72);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  border-radius: 20px;
+  padding: 30px 18px;
+  box-shadow: 0 8px 25px rgba(214, 69, 98, 0.1);
+}
+
+.countdown-title {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  color: var(--color-pink-red);
+  margin-bottom: 22px;
+  text-align: center;
+}
+
+.countdown-boxes-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+}
+
+.time-tile {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1.5px solid rgba(214, 69, 98, 0.25);
+  border-radius: 14px;
+  padding: 12px 6px;
+  min-width: 70px;
+  text-align: center;
+  box-shadow: 0 4px 14px rgba(214, 69, 98, 0.1);
+}
+
+.time-tile h2 {
+  font-family: var(--font-serif);
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--color-pink-red);
+  line-height: 1.1;
+  margin-bottom: 2px;
+}
+
+.time-tile span {
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: #7a4650;
+}
+
+/* ==========================================================================
+   VENUE SECTION
+   ========================================================================== */
+.venue-section {
+  padding: 42px 24px 50px;
+  background-color: #fbf9f6;
+  border-top: 1px solid #f0e6dc;
+  border-bottom: 1px solid #f0e6dc;
+  text-align: center;
+}
+
+.venue-card {
+  max-width: 350px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.venue-icon-circle {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: #f4ede4;
+  border: 1px solid var(--color-gold);
+  margin: 0 auto 16px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+}
+
+.venue-pin-svg {
+  width: 28px;
+  height: 28px;
+  fill: var(--color-pink-red);
+}
+
+.venue-resort-title {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  color: var(--color-grey-brown);
+  margin-bottom: 6px;
+  text-align: center;
+}
+
+.venue-location-text {
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  color: #7a6662;
+  margin-bottom: 22px;
+  text-align: center;
+}
+
+.directions-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--color-pink-red);
+  color: #ffffff;
+  padding: 12px 28px;
+  border-radius: 30px;
+  text-decoration: none;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 1px;
+  box-shadow: 0 4px 15px rgba(214, 69, 98, 0.3);
+  transition: transform 0.2s, background 0.2s;
+  margin: 0 auto;
+}
+
+.directions-btn:hover {
+  background: var(--color-pink-red-dark);
+  transform: translateY(-2px);
+}
+
+.map-icon {
+  width: 18px;
+  height: 18px;
+  fill: #fff;
+}
+
+/* ==========================================================================
+   FOOTER & BOTTOM FIREWORKS AREA (Pinkish Theme & "sabse niche patakhe phate")
+   ========================================================================== */
+.invite-footer {
+  position: relative;
+  padding: 42px 20px 48px;
+  background: linear-gradient(180deg, #faf7f2 0%, #fff0f3 40%, #ffdbe3 100%);
+  color: var(--color-grey-brown);
+  text-align: center;
+  margin: 0;
+  overflow: hidden;
+  border-top: 1px solid rgba(214, 69, 98, 0.2);
+}
+
+#fireworks-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.footer-divider-ornament {
+  position: relative;
+  width: 50px;
+  height: 2px;
+  background: var(--color-pink-red);
+  margin: 0 auto 16px;
+  z-index: 2;
+}
+
+/* #TheYUstory: Clean non-cursive modern serif/sans with small # */
+.footer-tagline-modern {
+  position: relative;
+  font-family: 'Cinzel', 'Montserrat', serif;
+  font-size: 23px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  color: var(--color-pink-red);
+  margin-bottom: 0;
+  line-height: 1.2;
+  z-index: 2;
+}
+
+.footer-tagline-modern .hash-tag {
+  font-family: var(--font-sans);
+  font-size: 17px;
+  font-weight: 400;
+  color: var(--color-pink-red);
+  opacity: 0.85;
+  margin-right: 1px;
+}
+  text-transform: uppercase;
+  z-index: 2;
+}
+
+/* ==========================================================================
+   FULLSCREEN GALLERY LIGHTBOX MODAL
+   ("Gallery ki image ko jab touch kare to wo khul jaye and baki ka bg blur ho jaye")
+   ========================================================================== */
+.gallery-slide {
+  cursor: pointer;
+}
+
+.framed-slide-img {
+  cursor: pointer;
+}
+
+.gallery-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+.gallery-lightbox.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.lightbox-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(18, 10, 12, 0.82);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.lightbox-content {
+  position: relative;
+  z-index: 10;
+  max-width: 90vw;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.lightbox-image-wrap {
+  position: relative;
+  max-width: 440px;
+  width: 88vw;
+  max-height: 82vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.lightbox-img {
+  max-width: 100%;
+  max-height: 82vh;
+  object-fit: contain;
+  border-radius: 16px;
+  box-shadow: 0 15px 45px rgba(0, 0, 0, 0.6);
+  transform: scale(0.95);
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.gallery-lightbox.active .lightbox-img {
+  transform: scale(1);
+}
+
+.lightbox-close-btn {
+  position: absolute;
+  top: -48px;
+  right: 0;
+  background: rgba(255, 255, 255, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  color: #fff;
+  font-size: 28px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+  line-height: 1;
+}
+
+.lightbox-close-btn:hover {
+  background: rgba(214, 69, 98, 0.8);
+  transform: scale(1.1);
+}
+
+/* ==========================================================================
+   RESPONSIVENESS
+   ========================================================================== */
+@media (max-width: 480px) {
+  .layout-container {
+    box-shadow: none;
+  }
+  
+  .function-heading-pink {
+    font-size: 36px;
+  }
+  
+  .couple-name-calligraphy.couple-name-medium {
+    font-size: 30px;
+  }
+  
+  .time-tile {
+    min-width: 65px;
+    padding: 10px 4px;
+  }
+  
+  .time-tile h2 {
+    font-size: 22px;
+  }
+}
