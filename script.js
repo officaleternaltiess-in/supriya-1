@@ -394,44 +394,35 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('resize', resizeSparkleCanvas);
 
     const particles = [];
-    // High-contrast Metallic Bronze & Burnished Gold palettes designed to stand out sharply on WHITE backgrounds as well as photos
-    const sparklePalettes = [
-      { fill: '#8f4f19', highlight: '#f5cc7b', stroke: '#4d2607' }, // Antique Deep Bronze
-      { fill: '#a86424', highlight: '#ffe29c', stroke: '#5e320b' }, // Classic Metallic Bronze
-      { fill: '#cd7f32', highlight: '#fff0be', stroke: '#703d0c' }, // Bright Polished Bronze
-      { fill: '#b87333', highlight: '#ffe099', stroke: '#63330a' }, // Warm Copper Bronze
-      { fill: '#996218', highlight: '#f8d377', stroke: '#523007' }, // Burnished Brass Gold
-      { fill: '#753f12', highlight: '#e3a54d', stroke: '#3c1d04' }  // Deep Espresso Bronze
+    // Rich Burnished & Metallic Bronze tones (dainty & crisp against pure white background)
+    const sparkleColors = [
+      '#5c2d0c', // Deep Antique Bronze
+      '#783c14', // Burnished Bronze
+      '#8f4a19', // Classic Metallic Bronze
+      '#a85d22', // Warm Copper Bronze
+      '#b87333', // Polished Bronze
+      '#cd7f32', // Bright Glittery Bronze
+      '#4a2208'  // Dark Espresso Bronze
     ];
+    const highlightColor = '#d99a42';
 
-    class MetallicBronzeSparkle {
-      constructor(x, y, vx, vy, size, decay, kind) {
+    class TinyBronzeAsterisk {
+      constructor(x, y, vx, vy, radius, decay) {
         this.x = x;
         this.y = y;
-        this.vx = vx !== undefined ? vx : (Math.random() - 0.5) * 3.2;
-        this.vy = vy !== undefined ? vy : (Math.random() * 1.4 - 0.4);
-        this.gravity = Math.random() * 0.055 + 0.038; // Smooth downward cascade
-        this.drag = 0.986;
-        this.size = size || (Math.random() * 8 + 6);
+        this.vx = vx !== undefined ? vx : (Math.random() - 0.5) * 0.7;
+        this.vy = vy !== undefined ? vy : (Math.random() * 0.55 + 0.35);
+        this.gravity = Math.random() * 0.025 + 0.02;
+        this.drag = 0.99;
+        // Dainty ~8px to 10.5px total diameter (r = 4.0 to 5.2px) matching screenshot
+        this.radius = radius || (Math.random() * 1.2 + 4.0);
         this.alpha = 1.0;
-        this.decay = decay || (Math.random() * 0.008 + 0.008);
-        this.palette = sparklePalettes[Math.floor(Math.random() * sparklePalettes.length)];
-        this.rotation = Math.random() * Math.PI * 2;
-        this.rotSpeed = (Math.random() - 0.5) * 0.14;
+        this.decay = decay || (Math.random() * 0.008 + 0.009);
+        this.color = sparkleColors[Math.floor(Math.random() * sparkleColors.length)];
+        this.rotation = (Math.random() - 0.5) * 0.35; // Keep upright serif asterisk orientation
+        this.rotSpeed = (Math.random() - 0.5) * 0.025;
         this.twinklePhase = Math.random() * Math.PI * 2;
-        this.twinkleSpeed = Math.random() * 0.16 + 0.09;
-        this.shimmerPhase = Math.random() * Math.PI * 2;
-        this.shimmerSpeed = Math.random() * 0.22 + 0.1;
-
-        if (kind) {
-          this.kind = kind;
-        } else {
-          const r = Math.random();
-          if (r < 0.45) this.kind = 'star4';
-          else if (r < 0.72) this.kind = 'flake';
-          else if (r < 0.90) this.kind = 'flare';
-          else this.kind = 'dot';
-        }
+        this.twinkleSpeed = Math.random() * 0.22 + 0.14;
       }
 
       update() {
@@ -441,218 +432,124 @@ document.addEventListener('DOMContentLoaded', () => {
         this.vy += this.gravity;
         this.rotation += this.rotSpeed;
         this.twinklePhase += this.twinkleSpeed;
-        this.shimmerPhase += this.shimmerSpeed;
         this.alpha -= this.decay;
-        this.size *= 0.994;
+        this.radius *= 0.985; // Smoothly shrinks down as it falls, just like screenshot
       }
 
       draw(c) {
-        if (this.alpha <= 0 || this.size < 0.8) return;
-        const twinkle = 0.72 + 0.28 * Math.sin(this.twinklePhase);
-        const effAlpha = Math.max(0, Math.min(1, this.alpha * twinkle));
-        const r = this.size;
-        const { fill, highlight, stroke } = this.palette;
+        if (this.alpha <= 0 || this.radius < 0.9) return;
+        const twinkle = Math.sin(this.twinklePhase);
+        const effAlpha = Math.max(0, Math.min(1, this.alpha * (0.78 + 0.22 * twinkle)));
+        const r = this.radius;
 
         c.save();
+        c.globalAlpha = effAlpha;
         c.translate(this.x, this.y);
         c.rotate(this.rotation);
+        c.fillStyle = twinkle > 0.78 ? highlightColor : this.color;
 
-        if (this.kind === 'star4' || this.kind === 'flare') {
-          // Delicate halo so stars stay crisp on both bright white & dark images
-          c.globalAlpha = effAlpha * 0.18;
-          c.fillStyle = fill;
-          c.beginPath();
-          c.arc(0, 0, r * 0.82, 0, Math.PI * 2);
-          c.fill();
+        // Crisp 6-spoke serif asterisk (*) geometry matching screenshot
+        c.beginPath();
+        const wBase = r * 0.10;
+        const wTip = r * 0.21;
+        for (let i = 0; i < 6; i++) {
+          const a = -Math.PI / 2 + i * (Math.PI / 3);
+          const ux = Math.cos(a);
+          const uy = Math.sin(a);
+          const nx = -uy;
+          const ny = ux;
 
-          // Sharp 4-point faceted concave star
-          const inner = r * 0.24;
-          c.globalAlpha = effAlpha;
-          c.beginPath();
-          c.moveTo(0, -r);
-          c.quadraticCurveTo(0, 0, r, 0);
-          c.quadraticCurveTo(0, 0, 0, r);
-          c.quadraticCurveTo(0, 0, -r, 0);
-          c.quadraticCurveTo(0, 0, 0, -r);
-          c.closePath();
-          c.fillStyle = fill;
-          c.fill();
-          c.lineWidth = Math.max(0.65, r * 0.08);
-          c.strokeStyle = stroke;
-          c.stroke();
-
-          // Diagonal gleam rays for 'flare' stars
-          if (this.kind === 'flare') {
-            const diag = r * 0.56;
-            c.beginPath();
-            c.moveTo(-diag * 0.707, -diag * 0.707);
-            c.lineTo(diag * 0.707, diag * 0.707);
-            c.moveTo(diag * 0.707, -diag * 0.707);
-            c.lineTo(-diag * 0.707, diag * 0.707);
-            c.lineWidth = Math.max(0.7, r * 0.09);
-            c.strokeStyle = stroke;
-            c.stroke();
-          }
-
-          // Bright metallic specular center
-          c.beginPath();
-          c.moveTo(0, -r * 0.52);
-          c.quadraticCurveTo(0, 0, r * 0.52, 0);
-          c.quadraticCurveTo(0, 0, 0, r * 0.52);
-          c.quadraticCurveTo(0, 0, -r * 0.52, 0);
-          c.quadraticCurveTo(0, 0, 0, -r * 0.52);
-          c.closePath();
-          c.fillStyle = highlight;
-          c.fill();
-
-          c.beginPath();
-          c.arc(0, 0, inner * 0.45, 0, Math.PI * 2);
-          c.fillStyle = '#fff9e6';
-          c.fill();
-        } else if (this.kind === 'flake') {
-          // Tumbling 3D metallic glitter diamond (flickers from dark bronze edge to gold sheen)
-          const tumbleScale = Math.cos(this.shimmerPhase);
-          const absScale = Math.max(0.18, Math.abs(tumbleScale));
-          const w = r * 0.52 * absScale;
-          const h = r * 0.72;
-
-          c.globalAlpha = effAlpha;
-          c.beginPath();
-          c.moveTo(0, -h);
-          c.lineTo(w, 0);
-          c.lineTo(0, h);
-          c.lineTo(-w, 0);
-          c.closePath();
-          c.fillStyle = tumbleScale > 0 ? fill : highlight;
-          c.fill();
-          c.lineWidth = 0.75;
-          c.strokeStyle = stroke;
-          c.stroke();
-        } else {
-          // Shimmering bronze dust orb with dark metallic rim
-          c.globalAlpha = effAlpha * 0.25;
-          c.fillStyle = fill;
-          c.beginPath();
-          c.arc(0, 0, r * 0.65, 0, Math.PI * 2);
-          c.fill();
-
-          c.globalAlpha = effAlpha;
-          c.beginPath();
-          c.arc(0, 0, Math.max(1.6, r * 0.32), 0, Math.PI * 2);
-          c.fillStyle = fill;
-          c.fill();
-          c.lineWidth = 0.65;
-          c.strokeStyle = stroke;
-          c.stroke();
-
-          c.beginPath();
-          c.arc(-r * 0.08, -r * 0.08, Math.max(0.7, r * 0.14), 0, Math.PI * 2);
-          c.fillStyle = highlight;
-          c.fill();
+          c.moveTo(nx * wBase, ny * wBase);
+          c.lineTo(ux * r * 0.88 + nx * wTip, uy * r * 0.88 + ny * wTip);
+          c.quadraticCurveTo(ux * r * 1.04, uy * r * 1.04, ux * r * 0.88 - nx * wTip, uy * r * 0.88 - ny * wTip);
+          c.lineTo(-nx * wBase, -ny * wBase);
         }
-
+        c.closePath();
+        c.fill();
         c.restore();
       }
     }
 
     function capParticles() {
-      if (particles.length > 420) {
-        particles.splice(0, particles.length - 420);
+      if (particles.length > 360) {
+        particles.splice(0, particles.length - 360);
       }
     }
 
-    function spawnShower(x, y, count = 28) {
+    function spawnShower(x, y, count = 20) {
       for (let i = 0; i < count; i++) {
-        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
-        const speed = Math.random() * 4.2 + 0.8;
-        const vx = Math.cos(angle) * speed * 0.85 + (Math.random() - 0.5) * 1.4;
-        const vy = Math.sin(angle) * speed * 0.65 - Math.random() * 2.2 - 0.3; // gentle pop then downward shower
-        const size = Math.random() * 9.5 + 4.5;
-        const decay = Math.random() * 0.0075 + 0.0075;
-        particles.push(new MetallicBronzeSparkle(x, y, vx, vy, size, decay));
+        const vx = (Math.random() - 0.5) * 2.6;
+        const vy = (Math.random() - 0.35) * 2.0 - 0.3;
+        const radius = Math.random() * 1.3 + 3.9; // ~8-10.4px total diameter
+        const ox = x + (Math.random() - 0.5) * 14;
+        const oy = y + (Math.random() - 0.5) * 14;
+        particles.push(new TinyBronzeAsterisk(ox, oy, vx, vy, radius));
       }
       capParticles();
     }
 
-    function spawnTrail(x, y, count = 4) {
+    function spawnTrailPoint(x, y) {
+      const count = Math.random() > 0.45 ? 2 : 1;
       for (let i = 0; i < count; i++) {
-        const offsetX = (Math.random() - 0.5) * 18;
-        const offsetY = (Math.random() - 0.5) * 18;
-        const vx = (Math.random() - 0.5) * 2.2;
-        const vy = Math.random() * 1.2 + 0.25;
-        const size = Math.random() * 8 + 4.2;
-        const decay = Math.random() * 0.009 + 0.009;
-        particles.push(new MetallicBronzeSparkle(x + offsetX, y + offsetY, vx, vy, size, decay));
+        const ox = x + (Math.random() - 0.5) * 7;
+        const oy = y + (Math.random() - 0.5) * 7;
+        const vx = (Math.random() - 0.5) * 0.65;
+        const vy = Math.random() * 0.55 + 0.35;
+        const radius = Math.random() * 1.1 + 4.1; // ~8.2-10.4px total diameter
+        particles.push(new TinyBronzeAsterisk(ox, oy, vx, vy, radius));
       }
       capParticles();
     }
 
-    // Track last touch to prevent duplicate synthetic click bursts on mobile
     let lastTouchBurstTime = 0;
-    let lastMoveSpawnTime = 0;
+    let lastMouseX = -999;
+    let lastMouseY = -999;
+    let lastMoveTime = 0;
     let lastTouchMoveTime = 0;
 
     // Desktop Click Burst
     window.addEventListener('click', (e) => {
       if (Date.now() - lastTouchBurstTime < 450) return;
-      spawnShower(e.clientX, e.clientY, 32);
+      spawnShower(e.clientX, e.clientY, 20);
     }, { passive: true });
 
-    // Rich Mouse Move Glitter Ribbon
+    // Cursor trail (exact dainty curved trail like screenshot)
     window.addEventListener('mousemove', (e) => {
       const now = performance.now();
-      if (now - lastMoveSpawnTime < 16) return;
-      lastMoveSpawnTime = now;
-      spawnTrail(e.clientX, e.clientY, 4);
+      const dx = e.clientX - lastMouseX;
+      const dy = e.clientY - lastMouseY;
+      if (dx * dx + dy * dy < 36 && now - lastMoveTime < 18) return;
+      lastMouseX = e.clientX;
+      lastMouseY = e.clientY;
+      lastMoveTime = now;
+      spawnTrailPoint(e.clientX, e.clientY);
     }, { passive: true });
 
     // Mobile Touch Tap Burst
     window.addEventListener('touchstart', (e) => {
       lastTouchBurstTime = Date.now();
       for (let i = 0; i < e.touches.length; i++) {
-        spawnShower(e.touches[i].clientX, e.touches[i].clientY, 32);
+        spawnShower(e.touches[i].clientX, e.touches[i].clientY, 20);
       }
     }, { passive: true });
 
-    // Mobile Touch Swipe / Scroll Glitter Trail (strictly passive so scrolling stays buttery-smooth)
+    // Mobile Touch Swipe / Scroll Trail (strictly passive for smooth 60fps scrolling)
     window.addEventListener('touchmove', (e) => {
       const now = performance.now();
-      if (now - lastTouchMoveTime < 22) return;
+      if (now - lastTouchMoveTime < 16) return;
       lastTouchMoveTime = now;
       for (let i = 0; i < e.touches.length; i++) {
-        spawnTrail(e.touches[i].clientX, e.touches[i].clientY, 4);
+        spawnTrailPoint(e.touches[i].clientX, e.touches[i].clientY);
       }
     }, { passive: true });
 
-    // Subtle ambient shimmering bronze stars so white pages always gently sparkle
-    let lastAmbientTime = 0;
-    function spawnAmbientSparkle() {
-      const x = Math.random() * sWidth;
-      const y = Math.random() * sHeight * 0.92;
-      const vx = (Math.random() - 0.5) * 0.5;
-      const vy = Math.random() * 0.35 + 0.15;
-      const size = Math.random() * 7 + 4.5;
-      const decay = Math.random() * 0.006 + 0.0065;
-      const kind = Math.random() < 0.65 ? 'star4' : 'flake';
-      const p = new MetallicBronzeSparkle(x, y, vx, vy, size, decay, kind);
-      p.gravity = 0.008;
-      particles.push(p);
-      capParticles();
-    }
-
-    function renderSparkles(now) {
-      if (now - lastAmbientTime > 125 && document.visibilityState !== 'hidden') {
-        lastAmbientTime = now;
-        spawnAmbientSparkle();
-        if (Math.random() > 0.45) spawnAmbientSparkle();
-      }
-
+    function renderSparkles() {
       sCtx.clearRect(0, 0, sWidth, sHeight);
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
         p.update();
         p.draw(sCtx);
-        if (p.alpha <= 0) {
+        if (p.alpha <= 0 || p.radius < 0.9) {
           particles.splice(i, 1);
         }
       }
