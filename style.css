@@ -70,7 +70,7 @@ body.locked-scroll {
   width: 100vw;
   height: 100vh;
   pointer-events: none;
-  z-index: 999999;
+  z-index: 2147483647;
 }
 
 #petals-canvas {
@@ -92,7 +92,7 @@ body.locked-scroll {
   align-items: center;
   z-index: 2147483640;
   cursor: pointer;
-  transition: opacity 0.8s ease;
+  transition: opacity 1.5s cubic-bezier(0.4, 0, 0.2, 1);
   pointer-events: auto;
 }
 
@@ -406,7 +406,7 @@ body.locked-scroll {
   text-align: center;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 1.5s ease-out;
+  transition: opacity 1.8s ease-out;
 }
 
 .hero-logo-box.show-hero-logo {

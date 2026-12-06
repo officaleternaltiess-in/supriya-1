@@ -35,22 +35,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let envelopeState = 'idle'; // 'idle' -> 'playing' -> 'fading' -> 'done'
   let isAudioPlaying = false;
+  let stallFallbackTimer = null;
+  let prePlayFallbackTimer = null;
 
   function triggerEnvelopeOpen() {
     if (envelopeState !== 'idle') return;
     envelopeState = 'playing';
 
-    // Unlock document scrolling immediately on tap so scroll is never blocked or stiff
-    document.body.classList.remove('locked-scroll');
-
-    // Immediately hide tap cue on tap
+    // Immediately hide tap cue cleanly on tap
     if (envelopeTapCue) {
       envelopeTapCue.style.opacity = '0';
       envelopeTapCue.style.transform = 'translate(-50%, -50%) scale(0.9)';
-      envelopeTapCue.style.transition = 'all 0.2s ease';
+      envelopeTapCue.style.transition = 'all 0.25s ease';
       setTimeout(() => {
         envelopeTapCue.style.display = 'none';
-      }, 200);
+      }, 260);
     }
 
     // Start background music immediately
@@ -65,30 +64,65 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
 
-    // Play envelope opening video
+    // Play full envelope opening animation (jaise pahle pura open hota tha)
     if (envelopeVideo) {
       envelopeVideo.muted = true;
-      envelopeVideo.play().catch(e => console.log('Video error:', e));
+      envelopeVideo.currentTime = 0;
 
-      // Swap poster to video as soon as first frame renders (> 0.05s)
+      const onPlaying = () => {
+        if (prePlayFallbackTimer) {
+          clearTimeout(prePlayFallbackTimer);
+          prePlayFallbackTimer = null;
+        }
+        envelopeVideo.style.opacity = '1';
+        if (!stallFallbackTimer) {
+          // Generous fallback after actual playback starts so slow networks still finish full opening
+          stallFallbackTimer = setTimeout(finishEnvelopeTransition, 9200);
+        }
+      };
+
       const onTimeUpdate = () => {
-        if (envelopeVideo.currentTime > 0.05 && envelopePoster) {
-          envelopePoster.style.opacity = '0';
+        if (envelopeVideo.currentTime > 0.04) {
+          if (envelopePoster) envelopePoster.style.opacity = '0';
           envelopeVideo.style.opacity = '1';
+          if (prePlayFallbackTimer) {
+            clearTimeout(prePlayFallbackTimer);
+            prePlayFallbackTimer = null;
+          }
         }
 
-        // When envelope card emerges (~3.6s), smoothly transition to Hero slide!
-        if (envelopeVideo.currentTime >= 3.6) {
+        // Wait until the envelope is nearly 100% open (~dur - 1.1s of 8.04s) before crossfading into Hero
+        const dur = (envelopeVideo.duration && isFinite(envelopeVideo.duration)) ? envelopeVideo.duration : 8.04;
+        if (dur > 0 && envelopeVideo.currentTime >= (dur - 1.1)) {
           envelopeVideo.removeEventListener('timeupdate', onTimeUpdate);
           finishEnvelopeTransition();
         }
       };
 
+      const onEnded = () => {
+        finishEnvelopeTransition();
+      };
+
+      const onError = () => {
+        finishEnvelopeTransition();
+      };
+
+      envelopeVideo.addEventListener('playing', onPlaying);
       envelopeVideo.addEventListener('timeupdate', onTimeUpdate);
-      envelopeVideo.addEventListener('ended', finishEnvelopeTransition);
-      
-      // Safety timeout in case video stalls
-      setTimeout(finishEnvelopeTransition, 4200);
+      envelopeVideo.addEventListener('ended', onEnded);
+      envelopeVideo.addEventListener('error', onError);
+
+      envelopeVideo.play().catch(e => {
+        console.log('Video play error:', e);
+        finishEnvelopeTransition();
+      });
+
+      // If video fails to start within 4s (e.g. strict autoplay block), proceed gracefully
+      prePlayFallbackTimer = setTimeout(() => {
+        if (envelopeVideo.currentTime <= 0.04 && envelopeState === 'playing') {
+          finishEnvelopeTransition();
+        }
+      }, 4000);
     } else {
       finishEnvelopeTransition();
     }
@@ -98,31 +132,41 @@ document.addEventListener('DOMContentLoaded', () => {
     if (envelopeState === 'fading' || envelopeState === 'done') return;
     envelopeState = 'fading';
 
-    // Fade overlay out over 0.8s
+    if (stallFallbackTimer) {
+      clearTimeout(stallFallbackTimer);
+      stallFallbackTimer = null;
+    }
+    if (prePlayFallbackTimer) {
+      clearTimeout(prePlayFallbackTimer);
+      prePlayFallbackTimer = null;
+    }
+
+    // Fade overlay out smoothly over 1.5s (Fresco crossfade as envelope finishes opening)
     if (envelopeOverlay) {
       envelopeOverlay.classList.add('hide-envelope');
     }
 
-    // Ensure scrolling is completely unlocked
+    // Unlock document scrolling cleanly at the exact top of Hero
     document.body.classList.remove('locked-scroll');
+    window.scrollTo({ top: 0, behavior: 'instant' });
 
-    // Reveal Hero Logo with smooth fade-in
+    // Reveal Hero Logo with 1800ms smooth fade-in
     if (heroLogoBox) {
       setTimeout(() => {
         heroLogoBox.classList.add('show-hero-logo');
-      }, 100);
+      }, 120);
     }
 
     // Show floating music control
     setTimeout(() => {
       if (audioControl) audioControl.classList.add('visible');
-    }, 600);
+    }, 1000);
 
     // Start flower petals drifting down
     startPetalsAnimation();
 
-    // Start gentle auto-scroll hint ("invitation open hone ke baad website slightly scroll ho")
-    startGentleAutoScrollHint();
+    // Arm interrupt listeners immediately and begin continuous auto-scroll after crossfade finishes
+    const autoScrollCtrl = prepareAutoScroll();
 
     setTimeout(() => {
       envelopeState = 'done';
@@ -130,14 +174,17 @@ document.addEventListener('DOMContentLoaded', () => {
         envelopeOverlay.style.display = 'none';
       }
       if (typeof AOS !== 'undefined') AOS.refresh();
-    }, 850);
+      autoScrollCtrl.beginAfter(450);
+    }, 1550);
   }
 
   // Continuous Auto-Scroll after Envelope Opening (scrolls all the way to the bottom until user interacts)
-  function startGentleAutoScrollHint() {
+  function prepareAutoScroll() {
     let autoScrollRaf = null;
     let hasInterrupted = false;
-    const scrollSpeed = 1.0; // Slow, pleasant storytelling drift (~60px/sec)
+    let lastTimestamp = null;
+    let scrollCarry = 0;
+    const speedPxPerSec = 58; // Gentle storytelling pace independent of 60Hz/120Hz refresh rate
 
     function stopAutoScroll() {
       if (hasInterrupted) return;
@@ -166,29 +213,40 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('pointerdown', onUserInterrupt, { passive: true });
     window.addEventListener('keydown', onUserInterrupt);
 
-    function step() {
+    function step(now) {
       if (hasInterrupted) return;
+      if (lastTimestamp === null) lastTimestamp = now;
+      const dt = Math.min(0.05, (now - lastTimestamp) / 1000);
+      lastTimestamp = now;
 
       const maxScroll = Math.max(
         document.body.scrollHeight,
         document.documentElement.scrollHeight
       ) - window.innerHeight;
 
-      // Continue scrolling down smoothly until the very bottom is reached
       if (window.scrollY < maxScroll - 2) {
-        window.scrollBy(0, scrollSpeed);
+        scrollCarry += speedPxPerSec * dt;
+        const px = Math.floor(scrollCarry);
+        if (px >= 1) {
+          window.scrollBy(0, px);
+          scrollCarry -= px;
+        }
         autoScrollRaf = requestAnimationFrame(step);
       } else {
         stopAutoScroll();
       }
     }
 
-    // Begin after envelope fades so user sees the hero slide first
-    setTimeout(() => {
-      if (!hasInterrupted) {
-        autoScrollRaf = requestAnimationFrame(step);
+    return {
+      beginAfter(delayMs) {
+        setTimeout(() => {
+          if (!hasInterrupted) {
+            lastTimestamp = null;
+            autoScrollRaf = requestAnimationFrame(step);
+          }
+        }, delayMs);
       }
-    }, 700);
+    };
   }
 
   if (envelopeOverlay) {
@@ -313,112 +371,282 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // =========================================================================
-  // 3. ENHANCED GLITTER & FAIRY DUST SHOWER ON TAP/TOUCH/MOVE
+  // 3. RICH METALLIC BRONZE SPARKLES & FAIRY DUST SHOWER (Crisp on White BG)
   // =========================================================================
-  
-  // A. Desktop cursor effects (Glittery Bronze - pointer/mouse only, avoiding mobile gesture interference)
-  const isDesktopPointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-  if (isDesktopPointer && typeof cursoreffects !== 'undefined' && cursoreffects.fairyDustCursor) {
-    try {
-      new cursoreffects.fairyDustCursor({
-        colors: ["#cd7f32", "#b87333", "#d4af37", "#e5a65d", "#f5c27a"],
-        fairySymbol: "★"
-      });
-    } catch (e) {
-      console.log('Cursor library init:', e);
-    }
-  }
-
-  // B. High Performance Falling Sparkle Shower Canvas (Glittery Bronze on Touch & Click)
   const sparkleCanvas = document.getElementById('sparkle-canvas');
   if (sparkleCanvas) {
     const sCtx = sparkleCanvas.getContext('2d');
-    let sWidth = sparkleCanvas.width = window.innerWidth;
-    let sHeight = sparkleCanvas.height = window.innerHeight;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let sWidth = window.innerWidth;
+    let sHeight = window.innerHeight;
 
-    window.addEventListener('resize', () => {
-      sWidth = sparkleCanvas.width = window.innerWidth;
-      sHeight = sparkleCanvas.height = window.innerHeight;
-    });
+    function resizeSparkleCanvas() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      sWidth = window.innerWidth;
+      sHeight = window.innerHeight;
+      sparkleCanvas.width = Math.floor(sWidth * dpr);
+      sparkleCanvas.height = Math.floor(sHeight * dpr);
+      sparkleCanvas.style.width = `${sWidth}px`;
+      sparkleCanvas.style.height = `${sHeight}px`;
+      sCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resizeSparkleCanvas();
+    window.addEventListener('resize', resizeSparkleCanvas);
 
     const particles = [];
-    // Glittery Bronze Palette
-    const sparkleColors = ['#cd7f32', '#b87333', '#d4af37', '#e5a65d', '#c59b27', '#f0c27b', '#9c6634', '#ffd97d'];
-    const symbols = ['✦', '★', '✨', '•', '✧'];
+    // High-contrast Metallic Bronze & Burnished Gold palettes designed to stand out sharply on WHITE backgrounds as well as photos
+    const sparklePalettes = [
+      { fill: '#8f4f19', highlight: '#f5cc7b', stroke: '#4d2607' }, // Antique Deep Bronze
+      { fill: '#a86424', highlight: '#ffe29c', stroke: '#5e320b' }, // Classic Metallic Bronze
+      { fill: '#cd7f32', highlight: '#fff0be', stroke: '#703d0c' }, // Bright Polished Bronze
+      { fill: '#b87333', highlight: '#ffe099', stroke: '#63330a' }, // Warm Copper Bronze
+      { fill: '#996218', highlight: '#f8d377', stroke: '#523007' }, // Burnished Brass Gold
+      { fill: '#753f12', highlight: '#e3a54d', stroke: '#3c1d04' }  // Deep Espresso Bronze
+    ];
 
-    class ShowerSparkle {
-      constructor(x, y, vx, vy, size) {
+    class MetallicBronzeSparkle {
+      constructor(x, y, vx, vy, size, decay, kind) {
         this.x = x;
         this.y = y;
-        this.vx = vx || (Math.random() - 0.5) * 3;
-        this.vy = vy !== undefined ? vy : (Math.random() * 2 - 1);
-        this.gravity = Math.random() * 0.08 + 0.06; // downward drift ("glitter jhade niche")
-        this.size = size || (Math.random() * 10 + 8);
+        this.vx = vx !== undefined ? vx : (Math.random() - 0.5) * 3.2;
+        this.vy = vy !== undefined ? vy : (Math.random() * 1.4 - 0.4);
+        this.gravity = Math.random() * 0.055 + 0.038; // Smooth downward cascade
+        this.drag = 0.986;
+        this.size = size || (Math.random() * 8 + 6);
         this.alpha = 1.0;
-        this.decay = Math.random() * 0.02 + 0.015;
-        this.color = sparkleColors[Math.floor(Math.random() * sparkleColors.length)];
+        this.decay = decay || (Math.random() * 0.008 + 0.008);
+        this.palette = sparklePalettes[Math.floor(Math.random() * sparklePalettes.length)];
         this.rotation = Math.random() * Math.PI * 2;
-        this.rotSpeed = (Math.random() - 0.5) * 0.2;
-        this.symbol = symbols[Math.floor(Math.random() * symbols.length)];
+        this.rotSpeed = (Math.random() - 0.5) * 0.14;
+        this.twinklePhase = Math.random() * Math.PI * 2;
+        this.twinkleSpeed = Math.random() * 0.16 + 0.09;
+        this.shimmerPhase = Math.random() * Math.PI * 2;
+        this.shimmerSpeed = Math.random() * 0.22 + 0.1;
+
+        if (kind) {
+          this.kind = kind;
+        } else {
+          const r = Math.random();
+          if (r < 0.45) this.kind = 'star4';
+          else if (r < 0.72) this.kind = 'flake';
+          else if (r < 0.90) this.kind = 'flare';
+          else this.kind = 'dot';
+        }
       }
 
       update() {
+        this.vx *= this.drag;
         this.x += this.vx;
         this.y += this.vy;
         this.vy += this.gravity;
         this.rotation += this.rotSpeed;
+        this.twinklePhase += this.twinkleSpeed;
+        this.shimmerPhase += this.shimmerSpeed;
         this.alpha -= this.decay;
-        this.size *= 0.985;
+        this.size *= 0.994;
       }
 
       draw(c) {
-        if (this.alpha <= 0) return;
+        if (this.alpha <= 0 || this.size < 0.8) return;
+        const twinkle = 0.72 + 0.28 * Math.sin(this.twinklePhase);
+        const effAlpha = Math.max(0, Math.min(1, this.alpha * twinkle));
+        const r = this.size;
+        const { fill, highlight, stroke } = this.palette;
+
         c.save();
-        c.globalAlpha = Math.max(0, this.alpha);
         c.translate(this.x, this.y);
         c.rotate(this.rotation);
-        c.fillStyle = this.color;
-        c.shadowColor = '#b87333';
-        c.shadowBlur = 10;
-        c.font = `${this.size}px serif`;
-        c.textAlign = 'center';
-        c.textBaseline = 'middle';
-        c.fillText(this.symbol, 0, 0);
+
+        if (this.kind === 'star4' || this.kind === 'flare') {
+          // Delicate halo so stars stay crisp on both bright white & dark images
+          c.globalAlpha = effAlpha * 0.18;
+          c.fillStyle = fill;
+          c.beginPath();
+          c.arc(0, 0, r * 0.82, 0, Math.PI * 2);
+          c.fill();
+
+          // Sharp 4-point faceted concave star
+          const inner = r * 0.24;
+          c.globalAlpha = effAlpha;
+          c.beginPath();
+          c.moveTo(0, -r);
+          c.quadraticCurveTo(0, 0, r, 0);
+          c.quadraticCurveTo(0, 0, 0, r);
+          c.quadraticCurveTo(0, 0, -r, 0);
+          c.quadraticCurveTo(0, 0, 0, -r);
+          c.closePath();
+          c.fillStyle = fill;
+          c.fill();
+          c.lineWidth = Math.max(0.65, r * 0.08);
+          c.strokeStyle = stroke;
+          c.stroke();
+
+          // Diagonal gleam rays for 'flare' stars
+          if (this.kind === 'flare') {
+            const diag = r * 0.56;
+            c.beginPath();
+            c.moveTo(-diag * 0.707, -diag * 0.707);
+            c.lineTo(diag * 0.707, diag * 0.707);
+            c.moveTo(diag * 0.707, -diag * 0.707);
+            c.lineTo(-diag * 0.707, diag * 0.707);
+            c.lineWidth = Math.max(0.7, r * 0.09);
+            c.strokeStyle = stroke;
+            c.stroke();
+          }
+
+          // Bright metallic specular center
+          c.beginPath();
+          c.moveTo(0, -r * 0.52);
+          c.quadraticCurveTo(0, 0, r * 0.52, 0);
+          c.quadraticCurveTo(0, 0, 0, r * 0.52);
+          c.quadraticCurveTo(0, 0, -r * 0.52, 0);
+          c.quadraticCurveTo(0, 0, 0, -r * 0.52);
+          c.closePath();
+          c.fillStyle = highlight;
+          c.fill();
+
+          c.beginPath();
+          c.arc(0, 0, inner * 0.45, 0, Math.PI * 2);
+          c.fillStyle = '#fff9e6';
+          c.fill();
+        } else if (this.kind === 'flake') {
+          // Tumbling 3D metallic glitter diamond (flickers from dark bronze edge to gold sheen)
+          const tumbleScale = Math.cos(this.shimmerPhase);
+          const absScale = Math.max(0.18, Math.abs(tumbleScale));
+          const w = r * 0.52 * absScale;
+          const h = r * 0.72;
+
+          c.globalAlpha = effAlpha;
+          c.beginPath();
+          c.moveTo(0, -h);
+          c.lineTo(w, 0);
+          c.lineTo(0, h);
+          c.lineTo(-w, 0);
+          c.closePath();
+          c.fillStyle = tumbleScale > 0 ? fill : highlight;
+          c.fill();
+          c.lineWidth = 0.75;
+          c.strokeStyle = stroke;
+          c.stroke();
+        } else {
+          // Shimmering bronze dust orb with dark metallic rim
+          c.globalAlpha = effAlpha * 0.25;
+          c.fillStyle = fill;
+          c.beginPath();
+          c.arc(0, 0, r * 0.65, 0, Math.PI * 2);
+          c.fill();
+
+          c.globalAlpha = effAlpha;
+          c.beginPath();
+          c.arc(0, 0, Math.max(1.6, r * 0.32), 0, Math.PI * 2);
+          c.fillStyle = fill;
+          c.fill();
+          c.lineWidth = 0.65;
+          c.strokeStyle = stroke;
+          c.stroke();
+
+          c.beginPath();
+          c.arc(-r * 0.08, -r * 0.08, Math.max(0.7, r * 0.14), 0, Math.PI * 2);
+          c.fillStyle = highlight;
+          c.fill();
+        }
+
         c.restore();
       }
     }
 
-    function spawnShower(x, y, count = 12) {
-      for (let i = 0; i < count; i++) {
-        const vx = (Math.random() - 0.5) * 4.5;
-        const vy = (Math.random() * -3) - 0.5; // slight initial upward pop, then cascades down
-        particles.push(new ShowerSparkle(x, y, vx, vy));
-      }
-      if (particles.length > 250) {
-        particles.splice(0, particles.length - 250);
+    function capParticles() {
+      if (particles.length > 420) {
+        particles.splice(0, particles.length - 420);
       }
     }
 
-    // Tap/Click burst
+    function spawnShower(x, y, count = 28) {
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+        const speed = Math.random() * 4.2 + 0.8;
+        const vx = Math.cos(angle) * speed * 0.85 + (Math.random() - 0.5) * 1.4;
+        const vy = Math.sin(angle) * speed * 0.65 - Math.random() * 2.2 - 0.3; // gentle pop then downward shower
+        const size = Math.random() * 9.5 + 4.5;
+        const decay = Math.random() * 0.0075 + 0.0075;
+        particles.push(new MetallicBronzeSparkle(x, y, vx, vy, size, decay));
+      }
+      capParticles();
+    }
+
+    function spawnTrail(x, y, count = 4) {
+      for (let i = 0; i < count; i++) {
+        const offsetX = (Math.random() - 0.5) * 18;
+        const offsetY = (Math.random() - 0.5) * 18;
+        const vx = (Math.random() - 0.5) * 2.2;
+        const vy = Math.random() * 1.2 + 0.25;
+        const size = Math.random() * 8 + 4.2;
+        const decay = Math.random() * 0.009 + 0.009;
+        particles.push(new MetallicBronzeSparkle(x + offsetX, y + offsetY, vx, vy, size, decay));
+      }
+      capParticles();
+    }
+
+    // Track last touch to prevent duplicate synthetic click bursts on mobile
+    let lastTouchBurstTime = 0;
+    let lastMoveSpawnTime = 0;
+    let lastTouchMoveTime = 0;
+
+    // Desktop Click Burst
     window.addEventListener('click', (e) => {
-      spawnShower(e.clientX, e.clientY, 16);
+      if (Date.now() - lastTouchBurstTime < 450) return;
+      spawnShower(e.clientX, e.clientY, 32);
     }, { passive: true });
 
-    // Mouse move subtle trail
+    // Rich Mouse Move Glitter Ribbon
     window.addEventListener('mousemove', (e) => {
-      if (Math.random() > 0.4) {
-        particles.push(new ShowerSparkle(e.clientX, e.clientY, (Math.random() - 0.5) * 2, Math.random() * 1.5 + 0.5));
-      }
+      const now = performance.now();
+      if (now - lastMoveSpawnTime < 16) return;
+      lastMoveSpawnTime = now;
+      spawnTrail(e.clientX, e.clientY, 4);
     }, { passive: true });
 
-    // Touch tap burst (tap only, so scrolling is smooth & fast)
+    // Mobile Touch Tap Burst
     window.addEventListener('touchstart', (e) => {
+      lastTouchBurstTime = Date.now();
       for (let i = 0; i < e.touches.length; i++) {
-        spawnShower(e.touches[i].clientX, e.touches[i].clientY, 16);
+        spawnShower(e.touches[i].clientX, e.touches[i].clientY, 32);
       }
     }, { passive: true });
 
-    function renderSparkles() {
+    // Mobile Touch Swipe / Scroll Glitter Trail (strictly passive so scrolling stays buttery-smooth)
+    window.addEventListener('touchmove', (e) => {
+      const now = performance.now();
+      if (now - lastTouchMoveTime < 22) return;
+      lastTouchMoveTime = now;
+      for (let i = 0; i < e.touches.length; i++) {
+        spawnTrail(e.touches[i].clientX, e.touches[i].clientY, 4);
+      }
+    }, { passive: true });
+
+    // Subtle ambient shimmering bronze stars so white pages always gently sparkle
+    let lastAmbientTime = 0;
+    function spawnAmbientSparkle() {
+      const x = Math.random() * sWidth;
+      const y = Math.random() * sHeight * 0.92;
+      const vx = (Math.random() - 0.5) * 0.5;
+      const vy = Math.random() * 0.35 + 0.15;
+      const size = Math.random() * 7 + 4.5;
+      const decay = Math.random() * 0.006 + 0.0065;
+      const kind = Math.random() < 0.65 ? 'star4' : 'flake';
+      const p = new MetallicBronzeSparkle(x, y, vx, vy, size, decay, kind);
+      p.gravity = 0.008;
+      particles.push(p);
+      capParticles();
+    }
+
+    function renderSparkles(now) {
+      if (now - lastAmbientTime > 125 && document.visibilityState !== 'hidden') {
+        lastAmbientTime = now;
+        spawnAmbientSparkle();
+        if (Math.random() > 0.45) spawnAmbientSparkle();
+      }
+
       sCtx.clearRect(0, 0, sWidth, sHeight);
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
@@ -430,7 +658,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       requestAnimationFrame(renderSparkles);
     }
-    renderSparkles();
+    requestAnimationFrame(renderSparkles);
   }
 
   // =========================================================================
